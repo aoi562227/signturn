@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SignTurn — sign and be heard</title>
+<meta name="description" content="A two-way, turn-taking interpreter for one Deaf person and one hearing person, in a single browser tab. American Sign Language in, English out — and the other way by voice or typing.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f6b52'/%3E%3Cpath d='M24 44V27a3 3 0 0 1 6 0v-6a3 3 0 0 1 6 0v7a3 3 0 0 1 6 0v15c0 5-3.5 9-9 9s-9-4-9-9Z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to the conversation</a>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M7 18V9.5a1.2 1.2 0 0 1 2.4 0V8a1.2 1.2 0 0 1 2.4 0v1a1.2 1.2 0 0 1 2.4 0v7.5c0 2.2-1.6 3.5-3.6 3.5S7 20.2 7 18Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M4.2 15.2A7.6 7.6 0 0 1 12 4.4a7.6 7.6 0 0 1 7.8 10.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <span class="brand-name">SignTurn</span>
+  </div>
+  <div class="topbar-actions">
+    <span class="chip" id="modeChip" hidden>Sample mode</span>
+    <button class="ghost small" id="settingsBtn" type="button" aria-haspopup="dialog" aria-controls="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.5v2.2M12 18.3v2.2M4.4 12H2.2M21.8 12h-2.2M6.6 6.6 5 5M19 19l-1.6-1.6M17.4 6.6 19 5M5 19l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span>Settings</span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ── Start ─────────────────────────────────────────────── -->
+  <section class="start" id="startScreen" aria-labelledby="startTitle">
+    <p class="eyebrow">One tab. Two people.</p>
+    <h1 id="startTitle">Sign. Read. Reply.</h1>
+    <p class="lede">
+      A turn-taking interpreter for a Deaf person and a hearing person in the same room.
+      Sign into the camera and the hearing person reads English — and hears it, if you want.
+      They answer out loud or by typing, and it appears in large type.
+    </p>
+
+    <ol class="steps">
+      <li><span class="step-n">1</span><span><strong>The Deaf person signs.</strong> Record one short turn — up to 20 seconds.</span></li>
+      <li><span class="step-n">2</span><span><strong>English appears.</strong> Read it together, and let it speak aloud for the other person.</span></li>
+      <li><span class="step-n">3</span><span><strong>The hearing person answers.</strong> Speech or typing, in large type for the Deaf person.</span></li>
+    </ol>
+
+    <div class="start-actions">
+      <button class="primary big" id="startBtn" type="button">Start a conversation</button>
+      <button class="ghost big" id="sampleBtn" type="button">Play a sample conversation</button>
+    </div>
+
+    <p class="fineprint">
+      The camera stays off until you start a turn. Only the signed clip goes to Sign-Speak for
+      recognition; the hearing person's speech is transcribed in the browser.
+    </p>
+  </section>
+
+  <!-- ── Conversation ───────────────────────────────────────── -->
+  <section class="conv" id="convScreen" hidden aria-labelledby="turnHeading">
+
+    <h2 class="sr" id="turnHeading">Conversation</h2>
+
+    <div class="turnbar" id="turnbar" data-who="deaf">
+      <span class="turnbar-mark" aria-hidden="true"></span>
+      <span class="turnbar-text" id="turnbarText">Deaf person's turn — sign when ready</span>
+      <span class="turnbar-meta" id="turnbarMeta"></span>
+    </div>
+
+    <div class="stage">
+      <!-- signer -->
+      <div class="panel signer">
+        <div class="camera" id="cameraBox">
+          <video id="preview" playsinline muted autoplay></video>
+          <div class="camera-off" id="cameraOff">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon-lg"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h7A2.5 2.5 0 0 1 15 8.5v7A2.5 2.5 0 0 1 12.5 18h-7A2.5 2.5 0 0 1 3 15.5v-7Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m15 10.5 5.2-2.6a.8.8 0 0 1 1.1.7v6.8a.8.8 0 0 1-1.1.7L15 13.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m3.6 3.6 16.8 16.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span>Camera off</span>
+          </div>
+          <div class="rec-badge" id="recBadge" hidden>
+            <span class="rec-dot" aria-hidden="true"></span>
+            <span id="recTime">0:00</span>
+            <span class="rec-of">/ 0:20</span>
+          </div>
+          <div class="rec-progress" id="recProgress" hidden><span id="recProgressBar"></span></div>
+        </div>
+
+        <div class="sign-actions">
+          <button class="sign-btn" id="signBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M7 18V9.5a1.2 1.2 0 0 1 2.4 0V8a1.2 1.2 0 0 1 2.4 0v1a1.2 1.2 0 0 1 2.4 0v7.5c0 2.2-1.6 3.5-3.6 3.5S7 20.2 7 18Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <span id="signBtnLabel">Sign</span>
+          </button>
+          <div class="sign-sub">
+            <button class="ghost small" id="fileBtn" type="button">Use a video file</button>
+            <input type="file" id="fileInput" accept="video/mp4,video/webm,video/quicktime,video/*" hidden>
+          </div>
+          <p class="hint" id="signHint">Sign at a normal speed, then stop. One or two sentences fits best.</p>
+        </div>
+      </div>
+
+      <!-- transcript -->
+      <div class="panel transcript-col">
+        <div class="transcript-head">
+          <h3>Conversation</h3>
+          <span class="count" id="turnCount"></span>
+        </div>
+
+        <div class="transcript" id="transcript" tabindex="0" aria-labelledby="transcriptLabel">
+          <span class="sr" id="transcriptLabel">Conversation transcript, oldest first</span>
+        </div>
+        <p class="empty" id="emptyTranscript">Nothing yet. The Deaf person signs first.</p>
+
+        <div class="thinking" id="thinking" hidden>
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="thinkingText">Translating the turn…</span>
+          <button class="ghost tiny" id="cancelBtn" type="button">Cancel</button>
+        </div>
+
+        <div class="error-card" id="errorCard" hidden role="alert">
+          <strong id="errorTitle">That turn didn't go through</strong>
+          <p id="errorText"></p>
+          <p class="error-hint" id="errorHint"></p>
+          <div class="error-actions">
+            <button class="primary small" id="retryBtn" type="button">Try again</button>
+            <button class="ghost small" id="dismissErrBtn" type="button">Skip this turn</button>
+          </div>
+        </div>
+
+        <form class="composer" id="composer" autocomplete="off">
+          <button class="mic" id="micBtn" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <span>Speak</span>
+          </button>
+          <label class="sr" for="typeInput">Type what the hearing person said</label>
+          <input id="typeInput" name="typeInput" type="text" placeholder="Or type what the hearing person said…" enterkeyhint="send">
+          <button class="primary send" id="sendBtn" type="submit">Send</button>
+        </form>
+        <p class="hint" id="composerHint" hidden></p>
+        <p class="interim" id="interim" hidden></p>
+      </div>
+    </div>
+
+    <div class="session-actions">
+      <button class="ghost small" id="undoBtn" type="button">Undo last turn</button>
+      <button class="ghost small" id="saveBtn" type="button">Save transcript</button>
+      <button class="ghost small danger" id="endBtn" type="button">End conversation</button>
+    </div>
+  </section>
+</main>
+
+<!-- ── Settings ────────────────────────────────────────────── -->
+<dialog id="settings" class="sheet" aria-labelledby="settingsTitle">
+  <form method="dialog" class="sheet-inner">
+    <div class="sheet-head">
+      <h2 id="settingsTitle">Settings</h2>
+      <button class="ghost small" value="close" aria-label="Close settings">Close</button>
+    </div>
+
+    <fieldset>
+      <legend>Sign-Speak API key</legend>
+      <p class="field-hint">Needed for live recognition. Stored in this browser only and sent only to Sign-Speak.</p>
+      <div class="field-row">
+        <label class="sr" for="keyInput">API key</label>
+        <input id="keyInput" type="password" placeholder="s8k_..." autocomplete="off" spellcheck="false">
+        <button class="primary small" id="keySave" type="button">Save</button>
+        <button class="ghost small" id="keyClear" type="button">Clear</button>
+      </div>
+      <p class="key-state" id="keyState"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Recognition model</legend>
+      <label class="sr" for="modelSelect">Model</label>
+      <select id="modelSelect"></select>
+      <p class="field-hint" id="modelNote"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Voice</legend>
+      <label class="check"><input type="checkbox" id="voiceToggle" checked> Speak the Deaf person's turns aloud</label>
+      <p class="field-hint">The hearing person can listen instead of reading. Turn it off in a quiet room, or if the voice is distracting.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Text size</legend>
+      <div class="seg" role="group" aria-label="Text size">
+        <button type="button" class="seg-btn" data-size="1" aria-pressed="false">A</button>
+        <button type="button" class="seg-btn" data-size="2" aria-pressed="true">A</button>
+        <button type="button" class="seg-btn" data-size="3" aria-pressed="false">A</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Theme</legend>
+      <div class="seg" role="group" aria-label="Theme">
+        <button type="button" class="seg-btn" data-theme="light" aria-pressed="true">Light</button>
+        <button type="button" class="seg-btn" data-theme="dark" aria-pressed="false">Dark</button>
+        <button type="button" class="seg-btn" data-theme="contrast" aria-pressed="false">High contrast</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Sample</legend>
+      <button type="button" class="ghost small" id="settingsSample">Play a sample conversation</button>
+    </fieldset>
+
+    <p class="fineprint" id="buildNote"></p>
+  </form>
+</dialog>
+
+<div class="sr" id="announcer" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
