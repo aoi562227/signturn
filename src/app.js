@@ -120,13 +120,19 @@ function applyAppearance() {
   el.voiceToggle.checked = !!settings.voice;
 }
 
+// ?nokey=1 runs the deployed page in Sample mode on purpose — the end-to-end
+// test uses it, and anyone can add it to a demo URL without touching code.
+function builtInKey() {
+  return params.has('nokey') ? '' : CONFIG.publishableKey || '';
+}
+
 function apiKey() {
-  return settings.apiKey || CONFIG.publishableKey || '';
+  return settings.apiKey || builtInKey();
 }
 
 function renderKeyState() {
   const own = !!settings.apiKey;
-  const shared = !own && !!CONFIG.publishableKey;
+  const shared = !own && !!builtInKey();
   el.keyState.textContent = own
     ? 'A key is saved in this browser.'
     : shared
@@ -365,7 +371,9 @@ async function translate(clip) {
       return;
     }
     const message = err && err.message ? err.message : 'The translation failed.';
-    const hint = err && err.hint ? err.hint : 'Try the turn again.';
+    const hint = (err && err.hint) || (/no text/i.test(message)
+      ? 'The camera has to see a person signing — hands and face in frame, one or two sentences.'
+      : 'Try the turn again.');
     conv.failTranslation({ message, hint, retryable: true });
     render();
   } finally {

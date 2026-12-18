@@ -127,10 +127,10 @@ def main() -> int:
             page.on("pageerror", lambda e: console_errors.append(str(e)))
 
             def go(fresh: bool = False) -> None:
-                page.goto(site + f"?api={api_url}", wait_until="load")
+                page.goto(site + f"?api={api_url}&nokey=1", wait_until="load")
                 if fresh:
                     page.evaluate("localStorage.clear()")
-                    page.goto(site + f"?api={api_url}", wait_until="load")
+                    page.goto(site + f"?api={api_url}&nokey=1", wait_until="load")
 
             def end_conversation() -> None:
                 if page.locator("#convScreen").is_visible():
