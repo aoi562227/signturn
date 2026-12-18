@@ -577,7 +577,8 @@ function renderTranscript(state) {
 
 function turnHtml(entry) {
   const who = entry.speaker === SPEAKER.DEAF ? 'Deaf signer' : 'Hearing person';
-  const time = new Date(entry.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  // 24-hour, locale-neutral: the interface is English for everyone who opens it.
+  const time = new Date(entry.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
   const band = confidenceBand(entry.confidence);
   const tags = [];
   if (entry.source === 'sample') tags.push('<span class="tag sample">sample</span>');

@@ -60,7 +60,7 @@ export const SAMPLE_CONVERSATION = [
   { speaker: 'deaf', at: 58, text: 'That works. Thank you. Could we have two waters while we wait?' },
 ];
 
-export function buildSampleEntries(makeId = ((i) => `sample_${i}`), now = 1_700_000_000_000) {
+export function buildSampleEntries(makeId = ((i) => `sample_${i}`), now = Date.now()) {
   return SAMPLE_CONVERSATION.map((turn, i) => ({
     id: makeId(i),
     speaker: turn.speaker,
